@@ -10,6 +10,7 @@ import re
 import sys
 import unicodedata
 import urllib.request
+import zoneinfo
 from collections import defaultdict
 
 import icalendar
@@ -48,12 +49,34 @@ def read(source):
         return file.read()
 
 
+def time_zone():
+    """The zone named by TZ, or None for the one of the machine.
+
+    The C library silently falls back to UTC when it does not find the zone, as in a Nix shell. Python can tell.
+    """
+    name = os.environ.get("TZ", "").lstrip(":")
+    try:
+        return zoneinfo.ZoneInfo(name) if name else None
+    except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+        sys.exit(f"events.py: unknown time zone: TZ={name}")
+
+
+def span(event):
+    """The start and end of an event, which has an end, a duration or neither."""
+    start = event["DTSTART"].dt
+    if "DTEND" in event:
+        return start, event["DTEND"].dt
+    if "DURATION" in event:
+        return start, start + event["DURATION"].dt
+    return start, start
+
+
 def load(sources, year):
     """The events of each day: {date: {(start, end, title)}}, with start and end None for all-day events."""
     first, last = dt.date(year, 1, 1), dt.date(year, 12, 31)
     # The first and last weeks also show days of the neighbouring years.
     first, last = first - dt.timedelta(7), last + dt.timedelta(7)
-    days = defaultdict(set)
+    days, zone = defaultdict(set), time_zone()
     for number, source in enumerate(sources, 1):
         try:
             events = recurring_ical_events.of(icalendar.Calendar.from_ical(read(source))).between(first, last + dt.timedelta(1))
@@ -64,12 +87,12 @@ def load(sources, year):
             if str(event.get("STATUS", "")).upper() == "CANCELLED":
                 continue
             title = clean(str(event.get("SUMMARY", "")))
-            start, end = event.start, event.end
+            start, end = span(event)
             if not isinstance(start, dt.datetime):
                 for n in range(max(1, (end - start).days)):
                     days[start + dt.timedelta(n)].add((None, None, title))
                 continue
-            start, end = start.astimezone().replace(tzinfo=None), end.astimezone().replace(tzinfo=None)
+            start, end = (t.astimezone(zone).replace(tzinfo=None) for t in (start, end))
             day = start.date()
             while day == start.date() or dt.datetime.combine(day, dt.time()) < end:
                 midnight = dt.datetime.combine(day, dt.time())

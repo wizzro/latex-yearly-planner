@@ -49,7 +49,7 @@ or `turkish`. The script needs Python 3.9 or newer.
 
 `single.sh` can print the events of iCalendar (`.ics`) calendars on the daily, weekly and monthly pages.
 
-1. Install the Python modules:
+1. Install the Python modules, or enter `nix develop`, which has them:
 
    ```bash
    pip install icalendar recurring-ical-events

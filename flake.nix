@@ -28,7 +28,11 @@
         texDeps = with pkgs; [
           libuuid # for the "rev" utility
           ps # Used by build.sh
-          python3 # used in the build scripts
+          # used in the build scripts; events.py needs the modules
+          (python3.withPackages (ps: with ps; [
+            icalendar
+            recurring-ical-events
+          ]))
           (texlive.combine {
             inherit (texlive)
               metafont
