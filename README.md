@@ -89,6 +89,52 @@ To try it without a calendar of your own, use `PLANNER_ICS=examples/calendar/dem
 The build stops if a calendar cannot be read. Events are drawn over the page and never move anything else on it, so the
 layout is the same after an update.
 
+### Update the planner on a reMarkable
+
+`update.sh` builds the planner with the events of `calendars.txt`, and replaces its PDF on the reMarkable. It keeps the
+handwriting, which the reMarkable stores apart from the PDF. It goes through the reMarkable cloud, so the tablet needs no change.
+
+1. Set up the calendar events as described above.
+2. Install `pdfinfo`, from the `poppler-utils` package or `nix develop`, and [rmapi](https://github.com/ddvk/rmapi/releases),
+   an unofficial client for the reMarkable cloud. The version in the Nix flake's nixpkgs is too old: it lacks `--content-only`.
+3. Pair rmapi once with the code from <https://my.remarkable.com/device/remarkable>:
+
+   ```bash
+   rmapi
+   ```
+
+   It keeps a token that gives access to all your documents, so protect that machine.
+4. Try it with a separate document. Write something in it on the tablet, let it sync, change an event and run this again:
+
+   ```bash
+   PLANNER_YEAR=2027 NAME=trial ./update.sh
+   ```
+
+5. Then update the real one. `NAME` and `FOLDER` must be the name and the folder of the planner on the tablet. By default they
+   are `rm2.mos.default.dailycal.francais.<year>` and the top folder:
+
+   ```bash
+   PLANNER_YEAR=2027 ./update.sh
+   ```
+
+If it seems stuck, look at the last step it printed. `RMAPI_TRACE=1 rmapi -ni ls` tells whether rmapi itself reaches the cloud.
+A step of `rmapi` is stopped after 10 minutes; `RMAPI_TIMEOUT` sets another number of seconds.
+
+To run it every hour, add this to the crontab of a machine that stays on. Cron has a short `PATH`: set it so that it finds
+Go, XeLaTeX, Python, `pdfinfo` and `rmapi`.
+
+```
+17 * * * * cd /path/to/latex-yearly-planner && PLANNER_YEAR=2027 ./update.sh
+```
+
+Close and reopen the planner on the tablet to see the new version. Let the tablet sync first if you wrote in it offline.
+
+`update.sh` builds for the reMarkable 2, in French and in Paris time. Set `CFG`, `TRANSLATION` and `TZ` for something else.
+
+Before replacing a planner, `sync.py` checks that its pages, their size and their link targets are the same, and refuses it otherwise. It keeps
+the last 30 versions, handwriting included, in `backups/`, and downloads the planner again to check the upload.
+Once you have written in a planner, do not change its layout: that check does not see every change, such as a moved line.
+
 ### Alternative install
 
 Instead of installing the dependencies manually, this repository is defined as a Nix flake which specifies fixed versions of all the required dependencies. 

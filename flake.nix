@@ -66,6 +66,7 @@
           '';
           buildInputs = [
             pkgs.nixpkgs-fmt # utility for pretty formatting of .nix files
+            pkgs.poppler_utils # pdfinfo, for sync.py
           ] ++ goDeps ++ texDeps;
         };
 

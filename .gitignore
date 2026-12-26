@@ -2,3 +2,5 @@
 .vscode
 result
 calendars.txt
+backups/
+__pycache__/
