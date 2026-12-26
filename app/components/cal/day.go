@@ -25,7 +25,7 @@ func (d Day) Day(today, large interface{}) string {
 	day := strconv.Itoa(d.Time.Day())
 
 	if larg, _ := large.(bool); larg {
-		return `\hyperlink{` + d.ref() + `}{\begin{tabular}{@{}p{5mm}@{}|}\hfil{}` + day + `\\ \hline\end{tabular}}`
+		return d.events("month") + `\hyperlink{` + d.ref() + `}{\begin{tabular}{@{}p{5mm}@{}|}\hfil{}` + day + `\\ \hline\end{tabular}}`
 	}
 
 	if td, ok := today.(Day); ok {
@@ -52,7 +52,17 @@ func (d Day) Add(days int) Day {
 }
 
 func (d Day) WeekLink() string {
-	return hyper.Link(d.ref(), strconv.Itoa(d.Time.Day())+", "+d.Time.Weekday().String())
+	return d.events("week") + hyper.Link(d.ref(), strconv.Itoa(d.Time.Day())+", "+d.Time.Weekday().String())
+}
+
+// ScheduleEvents marks where the calendar events of the day go on its schedule.
+func (d Day) ScheduleEvents() string {
+	return d.events("day")
+}
+
+// events is a zero-size hook. It draws nothing unless events.py defined events for that view and date.
+func (d Day) events(view string) string {
+	return `\myEvents{` + view + `}{` + d.Time.Format("2006-01-02") + `}`
 }
 
 func (d Day) Breadcrumb(prefix string, leaf string, shorten bool) string {

@@ -40,6 +40,25 @@ If you encounter any problems related to '.sty' files you likely need to
   your favorite search engine should get you on track to resolving the
    dependency issues. All the best!
 
+### Calendar events
+
+`single.sh` can print the events of iCalendar (`.ics`) calendars on the daily, weekly and monthly pages:
+
+```bash
+pip install icalendar recurring-ical-events
+```
+
+Put the address of each calendar on its own line in `calendars.txt`. Git ignores that file: anyone holding the address
+of a private calendar can read it. In Google Calendar, use the "Secret address in iCal format" from the settings of the calendar.
+Then add these variables to the command above:
+
+```bash
+PLANNER_ICS="$(cat calendars.txt)" TZ=Europe/Paris
+```
+
+Try it with `PLANNER_ICS=examples/calendar/demo.ics` and `PLANNER_YEAR=2027`. Events are drawn over the page and never move
+anything else on it.
+
 ### Alternative install
 
 Instead of installing the dependencies manually, this repository is defined as a Nix flake which specifies fixed versions of all the required dependencies. 
