@@ -48,6 +48,7 @@
 \begin{document}
 
 {{template "macro.tpl" .}}
+{{template "events.tpl" .}}
 
   {{range .Pages -}}
     \include{ {{- .Name -}} }

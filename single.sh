@@ -23,6 +23,12 @@ if [ -n "${TRANSLATION}" ]; then
   python3 translate.py ${TRANSLATION}
 fi
 
+# Calendar events: PLANNER_ICS lists .ics URLs or files, separated by commas or whitespace
+rm -f out/events.tex
+if [ -n "${PLANNER_ICS}" ]; then
+  python3 events.py "out/${nakedname}.tex"
+fi
+
 _passes=(1)
 
 if [[ -n "${PASSES}" ]]; then

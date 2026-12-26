@@ -40,6 +40,55 @@ If you encounter any problems related to '.sty' files you likely need to
   your favorite search engine should get you on track to resolving the
    dependency issues. All the best!
 
+### Translation
+
+Set `TRANSLATION` to the name of a file in `translations`, without its extension: `czech`, `french`, `german`, `spanish`
+or `turkish`. The script needs Python 3.9 or newer.
+
+### Calendar events
+
+`single.sh` can print the events of iCalendar (`.ics`) calendars on the daily, weekly and monthly pages.
+
+1. Install the Python modules, or enter `nix develop`, which has them:
+
+   ```bash
+   pip install icalendar recurring-ical-events
+   ```
+
+2. Create `calendars.txt` in the project directory, with the address of one calendar per line. In Google Calendar, it is the
+   "Secret address in iCal format" in the settings of the calendar. Anyone holding that address can read the calendar, so
+   Git ignores this file.
+
+3. Build the planner. This one is for the reMarkable 2, in French, with the events in Paris time:
+
+   ```bash
+   PLANNER_ICS="$(cat calendars.txt)" \
+   TZ=Europe/Paris \
+   PLANNER_YEAR=2027 \
+   PASSES=2 \
+   TRANSLATION=french \
+   CFG="cfg/base.yaml,cfg/rm2.base.yaml,cfg/template_months_on_side.yaml,cfg/rm2.mos.default.yaml,cfg/rm2.mos.default.dailycal.yaml" \
+   NAME="rm2.mos.default.dailycal.francais.2027" \
+   ./single.sh
+   ```
+
+   The planner is `rm2.mos.default.dailycal.francais.2027.pdf`, in the project directory.
+
+To try it without a calendar of your own, use `PLANNER_ICS=examples/calendar/demo.ics`, which has events in 2027.
+
+| Variable | Meaning |
+|---|---|
+| `PLANNER_ICS` | Addresses or files of the calendars, separated by commas or whitespace. Leave it out for a planner without events. |
+| `TZ` | Time zone of the events. Defaults to the one of the machine. |
+| `PLANNER_YEAR` | Year of the planner. |
+| `PASSES` | LaTeX passes. The layouts with the months on the side (`mos`) need 2. |
+| `TRANSLATION` | Language. Leave it out for English. |
+| `CFG` | Configuration files of the device and layout. `release.sh` lists the combinations. |
+| `NAME` | Name of the PDF, without its extension. |
+
+The build stops if a calendar cannot be read. Events are drawn over the page and never move anything else on it, so the
+layout is the same after an update.
+
 ### Alternative install
 
 Instead of installing the dependencies manually, this repository is defined as a Nix flake which specifies fixed versions of all the required dependencies. 
