@@ -95,8 +95,9 @@ layout is the same after an update.
 handwriting, which the reMarkable stores apart from the PDF. It goes through the reMarkable cloud, so the tablet needs no change.
 
 1. Set up the calendar events as described above.
-2. Install `pdfinfo`, from the `poppler-utils` package or `nix develop`, and [rmapi](https://github.com/ddvk/rmapi/releases),
-   an unofficial client for the reMarkable cloud. The version in the Nix flake's nixpkgs is too old: it lacks `--content-only`.
+2. Enter `nix develop`, or install `pdfinfo`, from the `poppler-utils` package, and
+   [rmapi](https://github.com/ddvk/rmapi/releases), an unofficial client for the reMarkable cloud. Old versions of rmapi lack
+   `put --content-only`, which this needs.
 3. Pair rmapi once with the code from <https://my.remarkable.com/device/remarkable>:
 
    ```bash
