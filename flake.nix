@@ -14,7 +14,7 @@
         plannergen = pkgs.buildGoModule {
           src = self;
           name = "plannergen";
-          vendorSha256 = "sha256:F3cln/CPSAonLTCvjSCMHhrzEQgWIOWw0vWwb6BG+pI=";
+          vendorHash = "sha256:F3cln/CPSAonLTCvjSCMHhrzEQgWIOWw0vWwb6BG+pI=";
         };
 
         # Go is packaged into the devShell for developing the package, 
@@ -33,27 +33,24 @@
             icalendar
             recurring-ical-events
           ]))
-          (texlive.combine {
-            inherit (texlive)
-              metafont
-              scheme-small
-              xcolor
-              pgf
-              wrapfig
-              makecell
-              multirow
-              leading
-              marginnote
-              adjustbox
-              multido
-              varwidth
-              blindtext
-              setspace
-              ifmtarg
-              extsizes
-              dashrule
-              ;
-          })
+          (texliveSmall.withPackages (ps: with ps; [
+            metafont
+            xcolor
+            pgf
+            wrapfig
+            makecell
+            multirow
+            leading
+            marginnote
+            adjustbox
+            multido
+            varwidth
+            blindtext
+            setspace
+            ifmtarg
+            extsizes
+            dashrule
+          ]))
         ];
       in
       rec
@@ -66,7 +63,8 @@
           '';
           buildInputs = [
             pkgs.nixpkgs-fmt # utility for pretty formatting of .nix files
-            pkgs.poppler_utils # pdfinfo, for sync.py
+            pkgs.poppler-utils # pdfinfo, for sync.py
+            pkgs.rmapi # for sync.py
           ] ++ goDeps ++ texDeps;
         };
 
