@@ -39,6 +39,7 @@ PHRASES = ["Things I'm grateful for", "The best thing that happened today", "Dai
 NAVIGATION = ["Calendar", "Q1", "Q2", "Q3", "Q4", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 INDEX_TITLE = "Index Notes"
 WEEK_INITIAL = "W"
+WEEKLY_DAY_FORMAT = "Weekly day format"
 PAGES = ["annual", "quarterly", "monthly", "weekly", "daily", "daily_reflect", "daily_notes", "notes_indexed"]
 
 def handle_all() -> None:
@@ -52,6 +53,8 @@ def handle_all() -> None:
     handle_notes_indexed()
     if WEEK_INITIAL in translation:
         handle_navigation()
+    if WEEKLY_DAY_FORMAT in translation:
+        handle_weekly_day_format()
 
 def add_identifier(keys: list[str], func: Callable[[str], str] = lambda x: x, dictionary: dict[str, str] = translation) -> dict[str, str]:
     return {func(key): func(dictionary.get(key)) for key in keys}
@@ -211,5 +214,20 @@ def handle_navigation() -> None:
 
         with open(path, "w") as file:
             file.write(text)
+
+def handle_weekly_day_format() -> None:
+    """Rewrite the "1, Friday" labels of the weekly pages, already translated, in the language's own format."""
+    weekdays = "|".join(translation[weekday] for weekday in WEEKDAYS)
+    with open("out/weekly.tex", "r") as file:
+        text = file.read()
+
+    text = re.sub(
+        r"\}\{(\d+), (" + weekdays + r")\}",
+        lambda m: "}{" + translation[WEEKLY_DAY_FORMAT].format(day=m.group(1), weekday=m.group(2)) + "}",
+        text,
+    )
+
+    with open("out/weekly.tex", "w") as file:
+        file.write(text)
 
 handle_all()
