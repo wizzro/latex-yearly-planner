@@ -24,6 +24,8 @@ fi
 
 if [ -t 1 ]; then
   echo "$(date +%T) building the planner, which takes a minute or more; follow it with: tail -f out/update.log"
+elif [ -n "$PLANNER_VERBOSE" ]; then
+  echo "$(date +%T) building the planner"
 fi
 if ! ./single.sh > out/update.log 2>&1; then
   tail -n 20 out/update.log >&2

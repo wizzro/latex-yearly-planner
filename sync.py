@@ -16,15 +16,15 @@ import time
 import zipfile
 from pathlib import Path
 
-BACKUPS = Path(__file__).resolve().parent / "backups"
+BACKUPS = Path(os.environ.get("BACKUP_DIR") or Path(__file__).resolve().parent / "backups")
 KEEP = 30
 # Seconds for one rmapi command, which waits up to 5 minutes for each request.
 TIMEOUT = int(os.environ.get("RMAPI_TIMEOUT", 600))
 
 
 def step(text):
-    """Tell what is going on, but only on a terminal: cron would mail it every time."""
-    if sys.stdout.isatty():
+    """Tell what is going on, on a terminal or with PLANNER_VERBOSE set: cron would mail it every time."""
+    if sys.stdout.isatty() or os.environ.get("PLANNER_VERBOSE"):
         print(f"{time.strftime('%H:%M:%S')} {text}", flush=True)
 
 

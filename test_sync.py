@@ -13,6 +13,8 @@ RMAPI = """#!/usr/bin/env python3
 import os, shutil, sys, time, zipfile
 from pathlib import Path
 cloud = Path(os.environ["CLOUD"])
+# update.sh sets a date that zip files cannot hold.
+os.environ.pop("SOURCE_DATE_EPOCH", None)
 if os.environ.get("HANG"):
     time.sleep(30)
 command, *args = [a for a in sys.argv[1:] if a not in ("-ni", "--content-only")]

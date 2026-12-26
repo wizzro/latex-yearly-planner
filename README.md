@@ -136,6 +136,67 @@ Before replacing a planner, `sync.py` checks that its pages, their size and thei
 the last 30 versions, handwriting included, in `backups/`, and downloads the planner again to check the upload.
 Once you have written in a planner, do not change its layout: that check does not see every change, such as a moved line.
 
+### Update the planner from a NixOS server
+
+The flake has a NixOS module that runs `update.sh` from a systemd timer, every hour by default.
+
+1. Add the flake to the configuration of the server, and import the module. Replace `myserver` with the name of the server:
+
+   ```nix
+   {
+     inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+     inputs.remarkable-planner.url = "github:wizzro/latex-yearly-planner";
+
+     outputs = { nixpkgs, remarkable-planner, ... }: {
+       nixosConfigurations.myserver = nixpkgs.lib.nixosSystem {
+         system = "x86_64-linux";
+         modules = [
+           ./configuration.nix
+           remarkable-planner.nixosModules.default
+           {
+             services.remarkable-planner = {
+               enable = true;
+               calendarsFile = "/var/lib/secrets/calendars";
+               # A separate document, to try it first. Remove it to update the real planner.
+               name = "trial";
+               year = 2027;
+             };
+           }
+         ];
+       };
+     };
+   }
+   ```
+
+2. On the server, create the file with the address of one calendar per line, readable by root only. A secret from sops-nix or
+   agenix works too. Never write these addresses in the configuration: every user can read the Nix store.
+
+   ```bash
+   sudo install -D -m 600 /dev/null /var/lib/secrets/calendars && sudoedit /var/lib/secrets/calendars
+   ```
+
+3. Apply the configuration, then pair rmapi once with the code from <https://my.remarkable.com/device/remarkable>:
+
+   ```bash
+   sudo remarkable-planner-rmapi
+   ```
+
+4. Run it now, and read its log:
+
+   ```bash
+   sudo systemctl start remarkable-planner
+   ```
+
+   ```bash
+   journalctl -u remarkable-planner -e
+   ```
+
+`systemctl list-timers remarkable-planner` shows the next run. The options are described in `nixos-module.nix`: `interval`,
+`folder`, `timeZone`, `translation`, `configFiles` and more. `name` and `folder` must match the planner on the tablet.
+
+`/var/lib/remarkable-planner` holds the token of rmapi, which gives access to all your documents, and the last 30 versions of
+the planner in `backups`, handwriting included.
+
 ### Alternative install
 
 Instead of installing the dependencies manually, this repository is defined as a Nix flake which specifies fixed versions of all the required dependencies. 
