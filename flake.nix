@@ -52,6 +52,12 @@
             dashrule
           ]))
         ];
+
+        # Dependencies of sync.py
+        syncDeps = [
+          pkgs.poppler-utils # pdfinfo
+          pkgs.rmapi
+        ];
       in
       rec
       {
@@ -63,12 +69,28 @@
           '';
           buildInputs = [
             pkgs.nixpkgs-fmt # utility for pretty formatting of .nix files
-            pkgs.poppler-utils # pdfinfo, for sync.py
-            pkgs.rmapi # for sync.py
-          ] ++ goDeps ++ texDeps;
+          ] ++ syncDeps ++ goDeps ++ texDeps;
         };
 
         defaultPackage = pdfs;
+
+        # update.sh with everything it needs, for the NixOS module.
+        # The scripts write next to themselves, so each run works on a temporary copy.
+        packages.remarkable-planner = pkgs.writeShellApplication {
+          name = "remarkable-planner";
+          passthru = { inherit (pkgs) rmapi; };
+          runtimeInputs = texDeps ++ syncDeps ++ [ plannergen pkgs.bash pkgs.coreutils pkgs.util-linux ];
+          text = ''
+            work="$(mktemp -d)"
+            trap 'rm -rf "$work"' EXIT
+            cp -r ${self}/. "$work"
+            chmod -R u+w "$work"
+            mkdir -p "$work/out"
+            export PLANNERGEN_BINARY=plannergen
+            export BACKUP_DIR="''${BACKUP_DIR:-$PWD/backups}"
+            bash "$work/update.sh"
+          '';
+        };
 
         pdfs = pkgs.stdenv.mkDerivation
           {
@@ -90,5 +112,7 @@
           };
 
       }
-    );
+    ) // {
+      nixosModules.default = import ./nixos-module.nix self;
+    };
 }
