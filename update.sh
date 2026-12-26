@@ -22,6 +22,9 @@ if command -v flock > /dev/null; then
   flock -n 9 || { echo "update.sh: already running"; exit 0; }
 fi
 
+if [ -t 1 ]; then
+  echo "$(date +%T) building the planner, which takes a minute or more; follow it with: tail -f out/update.log"
+fi
 if ! ./single.sh > out/update.log 2>&1; then
   tail -n 20 out/update.log >&2
   echo "update.sh: the build failed, nothing was uploaded; see out/update.log" >&2

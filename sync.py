@@ -7,20 +7,30 @@ On the reMarkable, the handwriting is stored apart from the PDF, by page. So the
 pages in the same order, and this script refuses any other. Inspired by https://github.com/johnmaguire/remarkable-planner
 """
 import datetime as dt
+import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
 BACKUPS = Path(__file__).resolve().parent / "backups"
 KEEP = 30
+# Seconds for one rmapi command, which waits up to 5 minutes for each request.
+TIMEOUT = int(os.environ.get("RMAPI_TIMEOUT", 600))
 
 
-def run(*command, cwd=None):
+def step(text):
+    """Tell what is going on, but only on a terminal: cron would mail it every time."""
+    if sys.stdout.isatty():
+        print(f"{time.strftime('%H:%M:%S')} {text}", flush=True)
+
+
+def run(*command, cwd=None, timeout=None):
     try:
-        return subprocess.run(command, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        return subprocess.run(command, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
     except FileNotFoundError:
         sys.exit(f"sync.py: {command[0]} is not installed")
 
@@ -28,7 +38,11 @@ def run(*command, cwd=None):
 def rmapi(*args, cwd=None):
     # Retry once: a command fails when the cloud token expires while it runs.
     for _ in range(2):
-        result = run("rmapi", "-ni", *args, cwd=cwd)
+        step(f"rmapi {' '.join(args)}")
+        try:
+            result = run("rmapi", "-ni", *args, cwd=cwd, timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            sys.exit(f"sync.py: rmapi {args[0]} did not finish in {TIMEOUT} seconds")
         if result.returncode == 0:
             return result.stdout
     sys.exit(f"sync.py: rmapi {args[0]} failed: {(result.stderr + result.stdout).strip()}")
@@ -79,6 +93,7 @@ def main():
                 return
             old_pdf = Path(tmp, "old.pdf")
             old_pdf.write_bytes(old)
+            step("comparing the layouts")
             if layout(old_pdf) != layout(pdf):
                 sys.exit(f"sync.py: the pages of {path} and of the new PDF differ: replacing it would move your handwriting")
             BACKUPS.mkdir(exist_ok=True)

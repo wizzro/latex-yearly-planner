@@ -10,9 +10,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RMAPI = """#!/usr/bin/env python3
-import os, shutil, sys, zipfile
+import os, shutil, sys, time, zipfile
 from pathlib import Path
 cloud = Path(os.environ["CLOUD"])
+if os.environ.get("HANG"):
+    time.sleep(30)
 command, *args = [a for a in sys.argv[1:] if a not in ("-ni", "--content-only")]
 if command == "ls":
     for f in sorted((cloud / args[0].strip("/")).iterdir()):
@@ -101,6 +103,11 @@ class SyncTest(unittest.TestCase):
         code, output = self.sync(make_pdf(3, "new"), LOSE_UPLOADS="1")
         self.assertEqual(code, 1)
         self.assertIn("did not change in the cloud", output)
+
+    def test_stuck_rmapi_is_stopped(self):
+        code, output = self.sync(make_pdf(3), HANG="1", RMAPI_TIMEOUT="1")
+        self.assertEqual(code, 1)
+        self.assertIn("did not finish in 1 seconds", output)
 
     def test_old_backups_are_removed(self):
         self.sync(make_pdf(3))

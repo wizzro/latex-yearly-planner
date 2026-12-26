@@ -117,6 +117,9 @@ handwriting, which the reMarkable stores apart from the PDF. It goes through the
    PLANNER_YEAR=2027 ./update.sh
    ```
 
+If it seems stuck, look at the last step it printed. `RMAPI_TRACE=1 rmapi -ni ls` tells whether rmapi itself reaches the cloud.
+A step of `rmapi` is stopped after 10 minutes; `RMAPI_TIMEOUT` sets another number of seconds.
+
 To run it every hour, add this to the crontab of a machine that stays on. Cron has a short `PATH`: set it so that it finds
 Go, XeLaTeX, Python, `pdfinfo` and `rmapi`.
 
